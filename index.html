@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- DEMO: gumagana nang walang Node.js / MySQL -->
+<script src="demo-api.js"></script>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ComLab IMS — Login</title>
+<link rel="icon" href="logo2.jfif" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="login.css?v=1" />
+</head>
+<body>
+
+<canvas id="bg3d" aria-hidden="true"></canvas>
+<div class="nebula nebula--1" aria-hidden="true"></div>
+<div class="nebula nebula--2" aria-hidden="true"></div>
+<div class="nebula nebula--3" aria-hidden="true"></div>
+
+<main class="shell">
+
+  <div class="brand-mini">
+    <img src="logo2.jfif" alt="School of Computer Studies" />
+    <div><strong>ComLab IMS</strong><span>School of Computer Studies · City College of Tagaytay</span></div>
+  </div>
+
+  <section class="auth-card">
+
+    <div class="switcher" role="tablist" aria-label="Auth mode">
+      <button class="switch-btn is-active" data-pane="loginPane" role="tab" aria-selected="true">Sign In</button>
+      <button class="switch-btn" data-pane="registerPane" role="tab" aria-selected="false">Create Account</button>
+    </div>
+
+    <!-- LOGIN PANE -->
+    <div id="loginPane" class="pane is-active">
+      <header class="auth-head">
+        <h2>Welcome<br>Back</h2>
+        <p>Sign in to ComLab IMS</p>
+      </header>
+
+      <div id="emptyBanner" class="empty-banner">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 8v5M12 17h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/></svg>
+        <span>No account yet. The first account becomes the Dean. <button type="button" id="goRegisterLink">Create it →</button></span>
+      </div>
+
+      <form id="loginForm" class="auth-form" novalidate>
+        <div id="loginAlert" class="alert error" hidden>
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 8v5M12 17h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/></svg>
+          <span id="loginAlertMsg">Invalid credentials. Account denied.</span>
+        </div>
+
+        <div class="field">
+          <label for="loginUsername" class="sr-only">Username or email</label>
+          <div class="input-wrap">
+            <svg class="input-ico" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.8"/><path d="M4 21a8 8 0 0 1 16 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <input type="text" id="loginUsername" autocomplete="username" placeholder="Username or email" required />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="loginPassword" class="sr-only">Password <button type="button" class="forgot" id="forgotBtn" tabindex="-1">Forgot?</button></label>
+          <div class="input-wrap">
+            <svg class="input-ico" viewBox="0 0 24 24" fill="none"><rect x="4" y="10" width="16" height="11" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M8 10V7a4 4 0 1 1 8 0v3" stroke="currentColor" stroke-width="1.8"/></svg>
+            <input type="password" id="loginPassword" autocomplete="current-password" placeholder="Password" required />
+            <button type="button" class="toggle-eye" data-target="loginPassword" aria-label="Show password">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="row-between">
+          <label class="check">
+            <input type="checkbox" id="remember" />
+            <span class="box"></span>
+            <span>Remember me</span>
+          </label>
+          <span class="muted">Secured session</span>
+        </div>
+
+        <button type="submit" class="btn-primary" id="loginBtn">
+          <span class="btn-label">Sign In</span>
+        </button>
+
+        <div style="text-align: center; margin-top: 8px;">
+          <button type="button" id="recoverBtn" class="reset-link">
+            Forgot Password?
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- REGISTER PANE -->
+    <div id="registerPane" class="pane">
+      <header class="auth-head">
+        <span class="step-tag" id="regTag">CREATE ACCOUNT</span>
+        <h2>Join the<br>Lab</h2>
+        <p id="regLead">Choose your role. The Dean approves new accounts before they can sign in.</p>
+      </header>
+
+      <form id="registerForm" class="auth-form" novalidate>
+        <div id="registerAlert" class="alert error" hidden>
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 8v5M12 17h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/></svg>
+          <span id="registerAlertMsg"></span>
+        </div>
+
+        <fieldset class="role-picker" id="rolePicker">
+          <legend>Role</legend>
+          <div class="role-grid">
+            <label class="role-opt">
+              <input type="radio" name="role" value="coordinator" />
+              <span class="role-card">
+                <span class="role-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg></span>
+                <span class="role-name">Laboratory Coordinator</span>
+                <span class="role-desc">Inventory &amp; approvals</span>
+              </span>
+            </label>
+            <label class="role-opt">
+              <input type="radio" name="role" value="technician" />
+              <span class="role-card">
+                <span class="role-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8V21h3.2l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.6-.6-.6-2.6z"/></svg></span>
+                <span class="role-name">Laboratory Technician</span>
+                <span class="role-desc">Repairs &amp; maintenance</span>
+              </span>
+            </label>
+            <label class="role-opt">
+              <input type="radio" name="role" value="dean" />
+              <span class="role-card">
+                <span class="role-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>
+                <span class="role-name">Dean</span>
+                <span class="role-desc">Accounts &amp; reports</span>
+              </span>
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="field">
+          <label for="regFullName">Full Name</label>
+          <div class="input-wrap">
+            <svg class="input-ico" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.8"/><path d="M4 21a8 8 0 0 1 16 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <input type="text" id="regFullName" placeholder="Juan Dela Cruz" required />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="field">
+            <label for="regUsername">Username</label>
+            <div class="input-wrap">
+              <svg class="input-ico" viewBox="0 0 24 24" fill="none"><path d="M4 7h16v10H4z" stroke="currentColor" stroke-width="1.8"/><path d="M8 11h8M8 14h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              <input type="text" id="regUsername" placeholder="juandc" required />
+            </div>
+          </div>
+          <div class="field">
+            <label for="regEmail">Email</label>
+            <div class="input-wrap">
+              <svg class="input-ico" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M3 7l9 6 9-6" stroke="currentColor" stroke-width="1.8"/></svg>
+              <input type="email" id="regEmail" placeholder="you@example.com" required />
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="field">
+            <label for="regPassword">Password</label>
+            <div class="input-wrap">
+              <svg class="input-ico" viewBox="0 0 24 24" fill="none"><rect x="4" y="10" width="16" height="11" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M8 10V7a4 4 0 1 1 8 0v3" stroke="currentColor" stroke-width="1.8"/></svg>
+              <input type="password" id="regPassword" placeholder="Min. 6 characters" required />
+              <button type="button" class="toggle-eye" data-target="regPassword" aria-label="Show password">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="regConfirm">Confirm</label>
+            <div class="input-wrap">
+              <svg class="input-ico" viewBox="0 0 24 24" fill="none"><path d="M5 12l5 5 9-11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <input type="password" id="regConfirm" placeholder="Re-enter password" required />
+            </div>
+          </div>
+        </div>
+
+        <div class="row-between">
+          <label class="check">
+            <input type="checkbox" id="agree" required />
+            <span class="box"></span>
+            <span>I agree to the lab system terms</span>
+          </label>
+          <span class="muted" id="regMuted">Needs approval</span>
+        </div>
+
+        <button type="submit" class="btn-primary" id="registerBtn">
+          <span class="btn-label">Create Account</span>
+          <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </form>
+    </div>
+
+    <div class="card-check" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+  </section>
+
+  <div class="terminal" aria-hidden="true">
+    <div class="term-bar"><i></i><i></i><i></i><span>comlab-ims — auth</span></div>
+    <div class="term-body" id="termBody"></div>
+  </div>
+</main>
+
+<!-- ===== RECOVERY MODAL ===== -->
+<div id="recoverOverlay" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="recoverTitle">
+  <div class="modal">
+    <button type="button" class="modal-close" id="recoverClose" aria-label="Close">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+
+    <span class="step-tag">ACCOUNT RECOVERY</span>
+
+    <!-- STEP 1: enter email -->
+    <div id="recStep1" class="modal-step is-active">
+      <h3 id="recoverTitle">Recover your account</h3>
+      <p class="sub">Enter the email registered to your account. We'll send a recovery code to that email.</p>
+
+      <div id="recAlert1" class="alert error" hidden style="margin-bottom:14px;">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 8v5M12 17h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/></svg>
+        <span id="recAlert1Msg"></span>
+      </div>
+
+      <div class="field">
+        <label for="recEmail">Email</label>
+        <div class="input-wrap">
+          <svg class="input-ico" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M3 7l9 6 9-6" stroke="currentColor" stroke-width="1.8"/></svg>
+          <input type="email" id="recEmail" autocomplete="email" placeholder="you@example.com" />
+        </div>
+      </div>
+
+      <button type="button" class="btn-primary" id="recSendBtn">
+        <span class="btn-label">Send recovery code</span>
+        <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+
+    <!-- STEP 2: enter code + new password -->
+    <div id="recStep2" class="modal-step">
+      <h3>Check your email</h3>
+      <p class="sub">A 6-digit recovery code was sent to the email registered to this account.</p>
+
+      <div class="mail-card">
+        <div class="ic">
+          <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M3 7l9 6 9-6" stroke="currentColor" stroke-width="1.8"/></svg>
+        </div>
+        <div class="txt">
+          <span class="lbl">Sent to</span>
+          <span class="val" id="recMaskedEmail">j••••@email.com</span>
+        </div>
+      </div>
+
+      <div class="alert info" style="margin-bottom:14px; align-items:flex-start;">
+        <svg viewBox="0 0 24 24" fill="none" style="margin-top:2px;"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M12 11v5M12 8h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span>Didn't receive the code? Your request was also sent to the Dean, who can set a new password for you.</span>
+      </div>
+
+      <div class="demo-code" id="recDemoCode">
+        <strong>Recovery code:</strong> Ito ang iyong 6-digit na code. Ilagay ito sa ibaba para mag-reset ng password.<br/>
+        Your code: <b id="recCodeReveal">000000</b>
+      </div>
+
+      <div id="recAlert2" class="alert error" hidden style="margin-bottom:14px;">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 8v5M12 17h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/></svg>
+        <span id="recAlert2Msg"></span>
+      </div>
+
+      <div class="field code-input">
+        <label for="recCode">Recovery code</label>
+        <div class="input-wrap">
+          <input type="text" id="recCode" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000" />
+        </div>
+        <small class="field-hint" id="recCodeHint">Type the 6-digit code from your email.</small>
+      </div>
+
+      <div class="field">
+        <label for="recNewPass">New password</label>
+        <div class="input-wrap is-locked" id="recNewPassWrap">
+          <svg class="input-ico" viewBox="0 0 24 24" fill="none"><rect x="4" y="10" width="16" height="11" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M8 10V7a4 4 0 1 1 8 0v3" stroke="currentColor" stroke-width="1.8"/></svg>
+          <input type="password" id="recNewPass" placeholder="Enter the code first" disabled />
+          <button type="button" class="toggle-eye" data-target="recNewPass" aria-label="Show password" disabled>
+            <svg viewBox="0 0 24 24" fill="none"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <button type="button" class="btn-primary" id="recVerifyBtn" disabled>
+        <span class="btn-label">Reset password</span>
+        <svg viewBox="0 0 24 24" fill="none"><path d="M5 12l5 5 9-11" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+
+      <div style="text-align:center; margin-top:10px;">
+        <button type="button" id="recResendBtn" class="reset-link">Resend code</button>
+      </div>
+    </div>
+
+    <!-- STEP 3: success -->
+    <div id="recStep3" class="modal-step">
+      <h3>Password updated ✅</h3>
+      <p class="sub">Your password has been reset. You can now sign in with your new password.</p>
+      <button type="button" class="btn-primary" id="recDoneBtn">
+        <span class="btn-label">Back to sign in</span>
+        <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== INTRO pagkatapos mag-login ===== -->
+<div class="intro" id="intro" hidden aria-hidden="true">
+  <div class="intro-stage">
+    <div class="intro-ring r1"></div>
+    <div class="intro-ring r2"></div>
+    <div class="intro-glow"></div>
+    <img class="intro-logo" src="logo-scs.png" alt="" />
+  </div>
+  <div class="intro-text">
+    <div class="intro-title"><span>C</span><span>o</span><span>m</span><span>L</span><span>a</span><span>b</span><span>&nbsp;</span><span>I</span><span>M</span><span>S</span></div>
+    <div class="intro-sub">School of Computer Studies · City College of Tagaytay</div>
+    <div class="intro-welcome" id="introWelcome">Welcome</div>
+    <div class="intro-role" id="introRole"></div>
+    <div class="intro-bar"><i></i></div>
+  </div>
+</div>
+
+<!-- EmailJS SDK para sa pagpapadala ng recovery code sa email -->
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script>
+  /* ===== EMAILJS CONFIG ===== */
+  const EMAILJS_PUBLIC_KEY  = "1m1ufnNceBSfuGIvn";   // Account > General > Public Key
+  const EMAILJS_SERVICE_ID  = "service_keelr7f";     // Email Services > Service ID
+  const EMAILJS_TEMPLATE_ID = "template_j8o2w1m";    // Email Templates > Template ID
+
+  const EMAILJS_READY = Boolean(EMAILJS_PUBLIC_KEY && EMAILJS_SERVICE_ID && EMAILJS_TEMPLATE_ID);
+  if (EMAILJS_READY && window.emailjs) { emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY }); }
+
+  // Nagpapadala ng recovery code sa email ng user. Nagba-back ng true kung tagumpay.
+  async function sendCodeByEmail(toEmail, code) {
+    if (!EMAILJS_READY || !window.emailjs) return false;
+    // Oras kung kailan mag-e-expire ang code (10 minutes mula ngayon), hal. "3:45 PM"
+    const expiresAt = new Date(Date.now() + 10 * 60 * 1000)
+      .toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    try {
+      await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+        to_email: toEmail,
+        passcode: code,
+        code: code,
+        email: toEmail,
+        time: expiresAt
+      });
+      return true;
+    } catch (e) {
+      console.error("EmailJS send failed:", e);
+      return false;
+    }
+  }
+</script>
+
+<script>
+/* =========================================================
+   ComLab IMS — Login (3 roles: Dean, Laboratory Coordinator, Laboratory Technician)
+   Backend: Node/Express + MySQL  (walang localStorage auth)
+   ========================================================= */
+
+const API = (() => {
+  async function call(method, path, body) {
+    try {
+      const res = await fetch(path, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: body ? JSON.stringify(body) : undefined
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        return { ok: false, error: data.error || "Server error. Please try again.", status: data.status };
+      }
+      return { ok: true, ...data };
+    } catch (err) {
+      return { ok: false, error: "Cannot reach the server. Is it running?" };
+    }
+  }
+
+  return {
+    hasUsers:   ()                 => call("GET",  "/api/auth/has-users"),
+    me:         ()                 => call("GET",  "/api/auth/me"),
+    register:   (payload)          => call("POST", "/api/auth/register", payload),
+    login:      (username, password)=> call("POST", "/api/auth/login", { username, password }),
+    logout:     ()                 => call("POST", "/api/auth/logout"),
+    recoverRequest: (email)        => call("POST", "/api/auth/recover/request", { email }),
+    recoverCheck:   (email, code)  => call("POST", "/api/auth/recover/check", { email, code }),
+    recoverVerify:  (email, code, newPassword) =>
+                                      call("POST", "/api/auth/recover/verify", { email, code, newPassword })
+  };
+})();
+
+/* Redirect if may valid session na — diretso sa dashboard */
+(async () => {
+  const res = await API.me();
+  if (res.ok) window.location.replace("dashboard.html");
+})();
+
+/* ===== SPACE BACKGROUND: stars + orbit rings (canvas, walang library) ===== */
+(function initSpace() {
+  const canvas = document.getElementById("bg3d");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let W = 0, H = 0, DPR = 1, stars = [], t = 0, mx = 0, my = 0, tmx = 0, tmy = 0;
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight;
+    canvas.width = W * DPR; canvas.height = H * DPR;
+    canvas.style.width = W + "px"; canvas.style.height = H + "px";
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    const n = Math.round((W * H) / 5200);
+    stars = Array.from({ length: n }, () => ({
+      x: Math.random() * W, y: Math.random() * H, z: Math.random() * 0.9 + 0.1,
+      r: Math.random() * 1.3 + 0.2, p: Math.random() * Math.PI * 2,
+      c: Math.random() < 0.18 ? (Math.random() < 0.5 ? "190,150,255" : "120,220,255") : "220,230,255",
+    }));
+  }
+  addEventListener("resize", resize);
+  addEventListener("mousemove", e => { tmx = (e.clientX / W - 0.5); tmy = (e.clientY / H - 0.5); });
+  resize();
+  function frame() {
+    t += 0.016;
+    mx += (tmx - mx) * 0.04; my += (tmy - my) * 0.04;
+    ctx.clearRect(0, 0, W, H);
+    // mga bituin (kumukutitap + bahagyang gumagalaw)
+    for (const s of stars) {
+      if (!reduced) { s.y -= s.z * 0.06; if (s.y < -2) { s.y = H + 2; s.x = Math.random() * W; } }
+      const a = 0.35 + 0.65 * Math.abs(Math.sin(t * (0.6 + s.z) + s.p));
+      const x = s.x + mx * 30 * s.z, y = s.y + my * 20 * s.z;
+      ctx.fillStyle = `rgba(${s.c},${(a * (0.4 + s.z * 0.6)).toFixed(3)})`;
+      ctx.beginPath(); ctx.arc(x, y, s.r * (0.6 + s.z), 0, Math.PI * 2); ctx.fill();
+      if (s.r > 1.3) { ctx.fillStyle = `rgba(${s.c},${(a * 0.12).toFixed(3)})`; ctx.beginPath(); ctx.arc(x, y, s.r * 5, 0, Math.PI * 2); ctx.fill(); }
+    }
+    // mga orbit ring sa paligid ng card
+    const card = document.querySelector(".auth-card");
+    if (card) {
+      const r = card.getBoundingClientRect();
+      const cx = r.left + r.width / 2, cy = r.top + r.height * 0.45;
+      const rings = [[r.width * 0.95, r.height * 0.22, -0.25, "150,110,255"], [r.width * 1.15, r.height * 0.3, 0.18, "100,200,255"], [r.width * 0.8, r.height * 0.5, 0.6, "150,110,255"]];
+      rings.forEach(([rx, ry, rot, col], i) => {
+        const ang = rot + (reduced ? 0 : Math.sin(t * 0.2 + i) * 0.08);
+        ctx.strokeStyle = `rgba(${col},0.16)`; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, ang, 0, Math.PI * 2); ctx.stroke();
+        const k = t * (0.35 + i * 0.12) + i * 2;             // ilaw na umiikot sa ring
+        const px = cx + rx * Math.cos(k) * Math.cos(ang) - ry * Math.sin(k) * Math.sin(ang);
+        const py = cy + rx * Math.cos(k) * Math.sin(ang) + ry * Math.sin(k) * Math.cos(ang);
+        const g = ctx.createRadialGradient(px, py, 0, px, py, 14);
+        g.addColorStop(0, `rgba(${col},0.95)`); g.addColorStop(1, `rgba(${col},0)`);
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(px, py, 14, 0, Math.PI * 2); ctx.fill();
+      });
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+
+/* ===== TERMINAL sa ilalim ng card (typewriter) ===== */
+const TERM = (() => {
+  const body = document.getElementById("termBody");
+  const queue = []; let busy = false;
+  function render() {
+    if (busy || !queue.length || !body) return;
+    busy = true;
+    const { text, cls, speed } = queue.shift();
+    const cur = body.querySelector(".cursor"); if (cur) cur.remove();
+    const line = document.createElement("div");
+    line.className = "tl " + (cls || "");
+    body.appendChild(line);
+    let i = 0;
+    const tick = () => {
+      line.textContent = text.slice(0, ++i);
+      body.scrollTop = body.scrollHeight;
+      if (i < text.length) setTimeout(tick, speed);
+      else {
+        const c = document.createElement("span"); c.className = "cursor"; line.appendChild(c);
+        busy = false; setTimeout(render, 90);
+      }
+    };
+    tick();
+  }
+  return {
+    line(text, cls, speed = 9) { queue.push({ text, cls, speed }); render(); },
+    idle() { return new Promise(res => { const w = () => (!busy && !queue.length) ? res() : setTimeout(w, 40); w(); }); },
+  };
+})();
+TERM.line("> Initializing system modules...", "", 22);
+TERM.line("const auth = new Authenticator();", "code");
+TERM.line("[SECURE] Establishing handshake with server...", "secure");
+TERM.line("[READY] Waiting for credentials.", "ok");
+
+/* ===== UI HELPERS ===== */
+const ROLE_LABELS = { coordinator: "Laboratory Coordinator", technician: "Laboratory Technician", dean: "Dean" };
+let firstRun = false;   // true kapag wala pang kahit isang account
+
+const emptyBanner = document.getElementById("emptyBanner");
+async function refreshEmptyBanner() {
+  const res = await API.hasUsers();
+  if (!res.ok) return;
+  firstRun = !res.hasUsers;
+  emptyBanner.classList.toggle("is-shown", firstRun);
+
+  // Unang account = Dean agad, kaya itago ang role picker
+  document.getElementById("rolePicker").hidden = firstRun;
+  document.getElementById("regTag").textContent = firstRun ? "FIRST ACCOUNT · DEAN" : "CREATE ACCOUNT";
+  document.getElementById("regLead").textContent = firstRun
+    ? "This first account becomes the Dean, who approves everyone else."
+    : "Choose your role. The Dean approves new accounts before they can sign in.";
+  document.getElementById("regMuted").textContent = firstRun ? "Dean" : "Needs approval";
+}
+refreshEmptyBanner();
+
+document.getElementById("goRegisterLink").addEventListener("click", () => {
+  document.querySelector('.switch-btn[data-pane="registerPane"]').click();
+});
+
+const switchBtns = document.querySelectorAll(".switch-btn");
+const panes = document.querySelectorAll(".pane");
+switchBtns.forEach(btn => {
+  btn.addEventListener("click", () => {
+    switchBtns.forEach(b => {
+      b.classList.remove("is-active");
+      b.setAttribute("aria-selected", "false");
+    });
+    btn.classList.add("is-active");
+    btn.setAttribute("aria-selected", "true");
+    panes.forEach(p => p.classList.remove("is-active"));
+    document.getElementById(btn.dataset.pane).classList.add("is-active");
+    document.querySelector(".auth-card").classList.toggle("is-wide", btn.dataset.pane === "registerPane");
+    hideAlert("loginAlert");
+    hideAlert("registerAlert");
+    clearInvalid(document);
+  });
+});
+
+document.querySelectorAll(".toggle-eye").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const target = document.getElementById(btn.dataset.target);
+    if (!target) return;
+    const isPwd = target.type === "password";
+    target.type = isPwd ? "text" : "password";
+    btn.classList.toggle("is-on", isPwd);
+    btn.setAttribute("aria-label", isPwd ? "Hide password" : "Show password");
+  });
+});
+
+function showAlert(boxId, msgId, message, type = "error") {
+  const box = document.getElementById(boxId);
+  const msg = document.getElementById(msgId);
+  box.classList.remove("error", "success", "info");
+  box.classList.add(type);
+  msg.textContent = message;
+  box.hidden = false;
+}
+function hideAlert(boxId) {
+  document.getElementById(boxId).hidden = true;
+}
+
+/* Pula ang box na may mali; nawawala kapag nag-type ulit */
+function markInvalid(...ids) {
+  ids.forEach(id => {
+    const el = document.getElementById(id);
+    const wrap = el && el.closest(".input-wrap, .role-picker");
+    if (wrap) wrap.classList.add("is-invalid");
+  });
+}
+function clearInvalid(scope) {
+  scope.querySelectorAll(".is-invalid").forEach(el => el.classList.remove("is-invalid"));
+}
+document.addEventListener("input", e => {
+  const wrap = e.target.closest && e.target.closest(".input-wrap.is-invalid");
+  if (wrap) wrap.classList.remove("is-invalid");
+});
+document.addEventListener("change", e => {
+  if (e.target.name === "role") document.getElementById("rolePicker").classList.remove("is-invalid");
+});
+
+/* ===== LOGIN ===== */
+const loginForm  = document.getElementById("loginForm");
+const authCard   = document.querySelector(".auth-card");
+const loginBtn   = document.getElementById("loginBtn");
+const rememberEl = document.getElementById("remember");
+
+const remembered = localStorage.getItem("comlab.rememberedUser"); // UI convenience lang, hindi auth
+if (remembered) {
+  document.getElementById("loginUsername").value = remembered;
+  rememberEl.checked = true;
+}
+
+loginForm.addEventListener("submit", async e => {
+  e.preventDefault();
+  hideAlert("loginAlert");
+  clearInvalid(loginForm);
+
+  const username = document.getElementById("loginUsername").value.trim();
+  const password = document.getElementById("loginPassword").value;
+
+  if (!username || !password) {
+    if (!username) markInvalid("loginUsername");
+    if (!password) markInvalid("loginPassword");
+    showAlert("loginAlert", "loginAlertMsg", "Please fill in both username and password.");
+    return;
+  }
+
+  loginBtn.classList.add("is-loading");
+  authCard.classList.add("is-auth");
+  TERM.line("await auth.connect();", "code");
+  TERM.line("[INFO] Parsing credentials...", "info");
+  TERM.line("[PENDING] Verifying session token...", "pend");
+  const [result] = await Promise.all([API.login(username, password), new Promise(r => setTimeout(r, 900))]);
+  loginBtn.classList.remove("is-loading");
+  authCard.classList.remove("is-auth");
+
+  if (!result.ok) {
+    TERM.line(result.status === "pending" ? "[WAIT] " + result.error : "[ERROR] Access denied.", result.status === "pending" ? "pend" : "err");
+    authCard.classList.remove("is-denied"); void authCard.offsetWidth; authCard.classList.add("is-denied");
+    // Pending approval = info (asul), hindi error (pula)
+    const pending = result.status === "pending";
+    showAlert("loginAlert", "loginAlertMsg", result.error, pending ? "info" : "error");
+    if (!pending) {
+      markInvalid("loginUsername", "loginPassword");
+      document.getElementById("loginPassword").value = "";
+      document.getElementById("loginPassword").focus();
+    }
+    return;
+  }
+
+  if (rememberEl.checked) {
+    localStorage.setItem("comlab.rememberedUser", username);
+  } else {
+    localStorage.removeItem("comlab.rememberedUser");
+  }
+
+  // Animation ng tagumpay bago pumunta sa dashboard
+  TERM.line("[SUCCESS] Authentication granted.", "ok");
+  TERM.line("[TOKEN] Session active · " + ((result.user && result.user.roleLabel) || "User"), "ok");
+  TERM.line("> Rendering user interface...", "");
+  authCard.classList.add("is-granted");
+  spawnSparks(authCard);
+  Promise.all([TERM.idle(), new Promise(r => setTimeout(r, 1500))])
+    .then(() => playIntro(result.user));
+});
+
+/* ===== INTRO: green SCS logo bago pumunta sa dashboard ===== */
+function playIntro(user) {
+  const intro = document.getElementById("intro");
+  const name = (user && (user.fullName || user.username)) || "";
+  document.getElementById("introWelcome").textContent = name ? "Welcome, " + name : "Welcome";
+  document.getElementById("introRole").textContent = (user && user.roleLabel) || "";
+  intro.hidden = false;
+  requestAnimationFrame(() => intro.classList.add("is-on"));
+  try { sessionStorage.setItem("comlab.intro", "1"); } catch (e) {}
+  setTimeout(() => intro.classList.add("is-out"), 2900);
+  setTimeout(() => { window.location.href = "dashboard.html"; }, 3400);
+}
+
+/* Mga kislap na lumalabas sa card kapag na-grant ang login */
+function spawnSparks(card) {
+  const r = card.getBoundingClientRect();
+  for (let i = 0; i < 70; i++) {
+    const s = document.createElement("i");
+    s.className = "spark";
+    const x = r.left + Math.random() * r.width, y = r.top + r.height * (0.25 + Math.random() * 0.45);
+    s.style.left = x + "px"; s.style.top = y + "px";
+    s.style.setProperty("--dx", (Math.random() - 0.5) * 260 + "px");
+    s.style.setProperty("--dy", (Math.random() - 0.7) * 220 + "px");
+    s.style.animationDelay = (Math.random() * 0.35) + "s";
+    s.style.background = Math.random() < 0.5 ? "#7df9ff" : "#c9a8ff";
+    document.body.appendChild(s);
+    setTimeout(() => s.remove(), 1800);
+  }
+}
+
+/* ===== ACCOUNT RECOVERY (email-based, server-side codes) ===== */
+const recoverOverlay = document.getElementById("recoverOverlay");
+const recSteps = {
+  1: document.getElementById("recStep1"),
+  2: document.getElementById("recStep2"),
+  3: document.getElementById("recStep3")
+};
+let recEmailValue = null;   // email ng account na ni-recover
+let recUsername   = null;   // username, para prefill sa login pagkatapos
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function showRecStep(n) {
+  Object.keys(recSteps).forEach(k => recSteps[k].classList.remove("is-active"));
+  recSteps[n].classList.add("is-active");
+}
+
+/* Kung email ang nakatype sa login field, gamitin as prefill */
+function loginFieldAsEmail() {
+  const v = document.getElementById("loginUsername").value.trim();
+  return EMAIL_RE.test(v) ? v : "";
+}
+
+function openRecover(prefillEmail) {
+  recEmailValue = null;
+  recUsername = null;
+  hideAlert("recAlert1");
+  hideAlert("recAlert2");
+  clearInvalid(recoverOverlay);
+  document.getElementById("recEmail").value = prefillEmail || "";
+  document.getElementById("recCode").value = "";
+  resetCodeState();
+  showRecStep(1);
+  recoverOverlay.classList.add("is-open");
+  setTimeout(() => document.getElementById("recEmail").focus(), 60);
+}
+
+function closeRecover() {
+  recoverOverlay.classList.remove("is-open");
+}
+
+/* Ipakita ang code box kapag hindi na-email (walang EmailJS o pumalya).
+   Kung na-email, itago ang box — nasa inbox na ang code. */
+function renderDemoCode(code) {
+  const box = document.getElementById("recDemoCode");
+  if (!code) { box.style.display = "none"; return; }
+  box.style.display = "block";
+  document.getElementById("recCodeReveal").textContent = code;
+}
+
+/* ===== Lock/unlock ng New password field =====
+   Naka-lock hangga't hindi tama ang 6-digit code. */
+const ICON_LOCK = '<svg viewBox="0 0 24 24" fill="none"><rect x="5" y="11" width="14" height="10" rx="2" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 1 1 8 0v3" stroke="currentColor" stroke-width="2"/></svg>';
+const ICON_OK   = '<svg viewBox="0 0 24 24" fill="none"><path d="M5 12l5 5 9-11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+let codeVerified = false;
+let checkSeq = 0;   // para hindi magulo kapag mabilis magpalit ng code
+
+function setCodeHint(type, text) {
+  const hint = document.getElementById("recCodeHint");
+  hint.className = "field-hint" + (type ? " " + type : "");
+  hint.innerHTML = (type === "ok" ? ICON_OK : type === "lock" ? ICON_LOCK : "") + "<span>" + text + "</span>";
+}
+
+function lockNewPass(lock) {
+  codeVerified = !lock;
+  const wrap = document.getElementById("recNewPassWrap");
+  const input = document.getElementById("recNewPass");
+  wrap.classList.toggle("is-locked", lock);
+  input.disabled = lock;
+  wrap.querySelector(".toggle-eye").disabled = lock;
+  input.placeholder = lock ? "Enter the code first" : "Min. 6 characters";
+  document.getElementById("recVerifyBtn").disabled = lock;
+  if (lock) {
+    input.value = "";
+    input.type = "password";
+    wrap.classList.remove("is-invalid");
+  }
+}
+
+function resetCodeState() {
+  checkSeq++;
+  lockNewPass(true);
+  const codeWrap = document.getElementById("recCode").closest(".input-wrap");
+  codeWrap.classList.remove("is-valid", "is-invalid");
+  setCodeHint("lock", "Enter the 6-digit code to unlock the new password.");
+}
+
+async function checkCode(code) {
+  const seq = ++checkSeq;
+  const codeWrap = document.getElementById("recCode").closest(".input-wrap");
+  setCodeHint("", "Checking code…");
+  const res = await API.recoverCheck(recEmailValue, code);
+  if (seq !== checkSeq) return;   // may bagong type na, huwag nang ituloy
+
+  if (res.ok) {
+    hideAlert("recAlert2");
+    codeWrap.classList.remove("is-invalid");
+    codeWrap.classList.add("is-valid");
+    setCodeHint("ok", "Code verified. You can now set a new password.");
+    lockNewPass(false);
+    document.getElementById("recNewPass").focus();
+  } else {
+    codeWrap.classList.remove("is-valid");
+    codeWrap.classList.add("is-invalid");
+    setCodeHint("err", res.error);
+    lockNewPass(true);
+  }
+}
+
+/* Step 1 — humingi ng recovery code sa server */
+async function sendRecoveryCode() {
+  hideAlert("recAlert1");
+  clearInvalid(recSteps[1]);
+  const email = document.getElementById("recEmail").value.trim();
+  if (!email) {
+    markInvalid("recEmail");
+    return showAlert("recAlert1", "recAlert1Msg", "Please enter your email address.");
+  }
+  if (!EMAIL_RE.test(email)) {
+    markInvalid("recEmail");
+    return showAlert("recAlert1", "recAlert1Msg", "Please enter a valid email address.");
+  }
+
+  const btn = document.getElementById("recSendBtn");
+  btn.classList.add("is-loading");
+  const res = await API.recoverRequest(email);
+
+  if (!res.ok) {
+    btn.classList.remove("is-loading");
+    markInvalid("recEmail");
+    return showAlert("recAlert1", "recAlert1Msg", res.error);
+  }
+
+  recEmailValue = email;
+  document.getElementById("recMaskedEmail").textContent = res.maskedEmail;
+
+  // Subukang i-email ang code. Kung tagumpay, itago sa screen; kung hindi, ipakita.
+  const sent = await sendCodeByEmail(email, res.devCode);
+  btn.classList.remove("is-loading");
+
+  hideAlert("recAlert2");
+  if (sent) {
+    renderDemoCode(null);
+    showAlert("recAlert2", "recAlert2Msg", "Naipadala ang code sa iyong email. Tignan ang inbox (at spam).", "success");
+  } else {
+    renderDemoCode(res.devCode);
+  }
+
+  document.getElementById("recCode").value = "";
+  resetCodeState();
+  showRecStep(2);
+  setTimeout(() => document.getElementById("recCode").focus(), 60);
+}
+
+/* Step 2 — i-verify ang code at i-set ang bagong password */
+async function verifyAndReset() {
+  hideAlert("recAlert2");
+  clearInvalid(recSteps[2]);
+  const code = document.getElementById("recCode").value.trim();
+  const newPass = document.getElementById("recNewPass").value;
+
+  if (code.length !== 6 || !codeVerified) {
+    markInvalid("recCode");
+    return showAlert("recAlert2", "recAlert2Msg", "Enter the correct 6-digit code first.");
+  }
+  if (!newPass || newPass.length < 6) {
+    markInvalid("recNewPass");
+    return showAlert("recAlert2", "recAlert2Msg", "New password must be at least 6 characters.");
+  }
+
+  const btn = document.getElementById("recVerifyBtn");
+  btn.classList.add("is-loading");
+  const res = await API.recoverVerify(recEmailValue, code, newPass);
+  btn.classList.remove("is-loading");
+
+  if (!res.ok) {
+    if (/code/i.test(res.error)) resetCodeState();
+    markInvalid("recCode");
+    return showAlert("recAlert2", "recAlert2Msg", res.error);
+  }
+
+  recUsername = res.username || "";
+  showRecStep(3);
+}
+
+// Numbers lang sa code box; iche-check kapag kumpleto na ang 6 digits
+document.getElementById("recCode").addEventListener("input", e => {
+  e.target.value = e.target.value.replace(/\D/g, "").slice(0, 6);
+  if (e.target.value.length === 6) checkCode(e.target.value);
+  else resetCodeState();
+});
+
+document.getElementById("recoverBtn").addEventListener("click", () => {
+  openRecover(loginFieldAsEmail());
+});
+document.getElementById("forgotBtn").addEventListener("click", () => {
+  openRecover(loginFieldAsEmail());
+});
+document.getElementById("recoverClose").addEventListener("click", closeRecover);
+recoverOverlay.addEventListener("click", (e) => {
+  if (e.target === recoverOverlay) closeRecover();
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && recoverOverlay.classList.contains("is-open")) closeRecover();
+});
+
+document.getElementById("recSendBtn").addEventListener("click", sendRecoveryCode);
+document.getElementById("recResendBtn").addEventListener("click", async () => {
+  if (!recEmailValue) return;
+  const res = await API.recoverRequest(recEmailValue);
+  if (!res.ok) return showAlert("recAlert2", "recAlert2Msg", res.error);
+  document.getElementById("recCode").value = "";
+  resetCodeState();
+  const sent = await sendCodeByEmail(recEmailValue, res.devCode);
+  if (sent) {
+    renderDemoCode(null);
+    showAlert("recAlert2", "recAlert2Msg", "Bagong code naipadala sa iyong email.", "info");
+  } else {
+    renderDemoCode(res.devCode);
+    showAlert("recAlert2", "recAlert2Msg", "A new code has been generated.", "info");
+  }
+});
+document.getElementById("recVerifyBtn").addEventListener("click", verifyAndReset);
+
+document.getElementById("recDoneBtn").addEventListener("click", () => {
+  const uname = recUsername || "";
+  closeRecover();
+  document.querySelector('.switch-btn[data-pane="loginPane"]').click();
+  document.getElementById("loginUsername").value = uname;
+  document.getElementById("loginPassword").value = "";
+  document.getElementById("loginPassword").focus();
+});
+
+/* ===== REGISTER ===== */
+const registerForm = document.getElementById("registerForm");
+const registerBtn  = document.getElementById("registerBtn");
+
+registerForm.addEventListener("submit", async e => {
+  e.preventDefault();
+  hideAlert("registerAlert");
+  clearInvalid(registerForm);
+
+  const roleEl   = document.querySelector('input[name="role"]:checked');
+  const role     = roleEl ? roleEl.value : "";
+  const fullName = document.getElementById("regFullName").value.trim();
+  const username = document.getElementById("regUsername").value.trim();
+  const email    = document.getElementById("regEmail").value.trim();
+  const password = document.getElementById("regPassword").value;
+  const confirm  = document.getElementById("regConfirm").value;
+  const agree    = document.getElementById("agree").checked;
+
+  if (!firstRun && !role) {
+    document.getElementById("rolePicker").classList.add("is-invalid");
+    return showAlert("registerAlert", "registerAlertMsg", "Please choose your role.");
+  }
+  const empty = [["regFullName", fullName], ["regUsername", username], ["regEmail", email],
+                 ["regPassword", password], ["regConfirm", confirm]].filter(([, v]) => !v);
+  if (empty.length) {
+    markInvalid(...empty.map(([id]) => id));
+    return showAlert("registerAlert", "registerAlertMsg", "Please fill in all the fields.");
+  }
+  if (username.length < 3) {
+    markInvalid("regUsername");
+    return showAlert("registerAlert", "registerAlertMsg", "Username must be at least 3 characters.");
+  }
+  if (!/^[a-zA-Z0-9_.-]+$/.test(username)) {
+    markInvalid("regUsername");
+    return showAlert("registerAlert", "registerAlertMsg", "Username can only contain letters, numbers, dot, dash, underscore.");
+  }
+  if (!EMAIL_RE.test(email)) {
+    markInvalid("regEmail");
+    return showAlert("registerAlert", "registerAlertMsg", "Please enter a valid email address.");
+  }
+  if (password.length < 6) {
+    markInvalid("regPassword");
+    return showAlert("registerAlert", "registerAlertMsg", "Password must be at least 6 characters.");
+  }
+  if (password !== confirm) {
+    markInvalid("regConfirm");
+    return showAlert("registerAlert", "registerAlertMsg", "Passwords do not match.");
+  }
+  if (!agree) {
+    return showAlert("registerAlert", "registerAlertMsg", "Please accept the system terms to continue.");
+  }
+
+  registerBtn.classList.add("is-loading");
+  const result = await API.register({ fullName, username, email, password, role });
+  registerBtn.classList.remove("is-loading");
+
+  if (!result.ok) {
+    if (/email/i.test(result.error)) markInvalid("regEmail");
+    else if (/username/i.test(result.error)) markInvalid("regUsername");
+    return showAlert("registerAlert", "registerAlertMsg", result.error);
+  }
+
+  registerForm.reset();
+
+  if (result.pending) {
+    // Coordinator / Technician / iba pang Dean: hintayin ang approval ng Dean
+    showAlert("registerAlert", "registerAlertMsg",
+      `${ROLE_LABELS[result.role] || "Your"} account created. Wait for the Dean to approve it before signing in.`,
+      "info");
+    return;
+  }
+
+  // Unang account (Dean) — pwede nang mag-login agad
+  showAlert("registerAlert", "registerAlertMsg", result.message, "success");
+  setTimeout(() => {
+    document.querySelector('.switch-btn[data-pane="loginPane"]').click();
+    document.getElementById("loginUsername").value = username;
+    document.getElementById("loginPassword").focus();
+    refreshEmptyBanner();
+  }, 900);
+});
+</script>
+</body>
+</html>
